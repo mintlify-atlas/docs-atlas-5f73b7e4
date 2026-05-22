@@ -1,0 +1,78 @@
+{
+  "projectType": "saas",
+  "projectName": "Zeno",
+  "projectDescription": "A browser-based game launcher and dashboard that runs entirely client-side, serving games through a Service Worker with IndexedDB persistence — no server required.",
+  "theme": "aspen",
+  "primaryColor": "#fb530d",
+  "lightColor": "#fcac84",
+  "darkColor": null,
+  "navigation": {
+    "tabs": [
+      {
+        "tab": "Documentation",
+        "groups": [
+          {
+            "group": "Get Started",
+            "pages": [
+              "introduction",
+              "quickstart"
+            ]
+          },
+          {
+            "group": "Dashboard",
+            "pages": [
+              "dashboard/overview",
+              "dashboard/cloak",
+              "dashboard/customization"
+            ]
+          },
+          {
+            "group": "Game Library",
+            "pages": [
+              "games/overview",
+              "games/loading-games",
+              "games/git-import",
+              "games/r2-import",
+              "games/playing-games"
+            ]
+          },
+          {
+            "group": "Built-in Apps",
+            "pages": [
+              "apps/terminal",
+              "apps/movies",
+              "apps/ai-assistant"
+            ]
+          },
+          {
+            "group": "Reference",
+            "pages": [
+              "reference/service-worker",
+              "reference/storage",
+              "reference/browser-support",
+              "reference/limitations"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "keyFeatures": [
+    "Client-side game launcher with no server required",
+    "Service Worker-based game file serving from in-memory store",
+    "IndexedDB persistence for uploaded and Git-imported games",
+    "Multi-source game import: manual upload, Git forge, Cloudflare R2",
+    "Tab cloak system to disguise the browser tab with preset identities",
+    "Built-in terminal emulator, movies browser, and AI assistant",
+    "Desktop mode with taskbar, draggable windows, and widget system",
+    "Customizable accent colors, wallpapers, and animated backgrounds"
+  ],
+  "publicApiSurface": [
+    "REGISTER_GAME — postMessage to Service Worker with gameId, filesMeta, buffers",
+    "PING_GAME — postMessage to check if game files are still in SW memory",
+    "UNREGISTER_GAME — postMessage to remove game files from SW store",
+    "CLEAR_ALL — postMessage to clear entire SW file store",
+    "zeno-games-db (IndexedDB) — game metadata and file buffer persistence",
+    "localStorage: username, cloak settings, R2 base URL, accent color, wallpaper"
+  ]
+}

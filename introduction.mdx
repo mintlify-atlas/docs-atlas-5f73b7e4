@@ -1,0 +1,62 @@
+---
+title: "What is Zeno? Client-side game launcher"
+description: "Zeno is a browser-based game launcher that serves games via a Service Worker with no backend required. Learn its architecture, features, and supported apps."
+---
+
+Zeno is a client-side game launcher and dashboard that runs entirely in your browser — part of the Eclipse Family. There is no backend, no database, and no server-side logic. Games are intercepted and served by a Service Worker, stored in IndexedDB, and survive browser restarts without re-uploading. You decide how many games to store; Zeno does not impose a fixed limit.
+
+## Core architecture
+
+Zeno is built on three browser primitives working together:
+
+- **Service Worker (`zeno-game-sw.js`)** — intercepts all fetch requests to `/zeno-games/{gameId}/*` and serves files from an in-memory `Map`. When you load a game, its files are transferred to the Service Worker via `postMessage`. The SW responds with a `GAME_REGISTERED` confirmation before the game iframe opens.
+- **IndexedDB (`zeno-games-db`)** — stores game metadata and all file buffers for uploaded and Git-imported games. On the next page load, games are automatically restored and re-registered with the Service Worker — no re-uploading required.
+- **No server** — once Zeno's static files are served over HTTP or HTTPS, everything else happens in the browser. There is no API to call and no data leaves your machine unless you use R2 import.
+
+## Pages and apps
+
+| Page | File | Description |
+|---|---|---|
+| Dashboard | `index.html` | Home screen with clock, greeting, app grid, and cloak system |
+| Game Library | `games.html` | Upload, import, search, and launch games |
+| Terminal | — | Built-in terminal emulator accessible from the dashboard |
+| Movies | — | Movies browser accessible from the app grid |
+| AI assistant | — | AI assistant accessible from the app grid |
+
+## What makes Zeno different
+
+<CardGroup cols={2}>
+  <Card title="No server required" icon="server" href="/reference/service-worker">
+    All game files are served by a browser Service Worker. No backend, no database, no hosting costs beyond a static file server.
+  </Card>
+  <Card title="Persistent library" icon="database" href="/reference/storage">
+    Uploaded and Git-imported games are saved to IndexedDB and automatically restored the next time you open the page.
+  </Card>
+  <Card title="Multi-source import" icon="cloud-arrow-down" href="/games/loading-games">
+    Load games from local folders, GitHub, GitLab, Forgejo/Gitea instances, or Cloudflare R2 buckets — all from the same interface.
+  </Card>
+  <Card title="Tab cloaking" icon="mask" href="/dashboard/cloak">
+    Disguise the browser tab with preset identities — Google Classroom, Khan Academy, Desmos, and more — with a single click.
+  </Card>
+</CardGroup>
+
+## Where to go next
+
+<CardGroup cols={2}>
+  <Card title="Get started with Zeno" icon="rocket" href="/quickstart">
+    Deploy Zeno and launch your first game in four steps.
+  </Card>
+  <Card title="Game Library overview" icon="gamepad" href="/games/overview">
+    Learn how to add, manage, and play games.
+  </Card>
+  <Card title="Dashboard overview" icon="house" href="/dashboard/overview">
+    Explore the dashboard, cloak system, and app grid.
+  </Card>
+  <Card title="Service Worker reference" icon="book" href="/reference/service-worker">
+    Understand how the SW intercepts fetches and handles restarts.
+  </Card>
+</CardGroup>
+
+<Note>
+  Zeno requires an HTTP or HTTPS origin. It will not work when opened directly from the filesystem using a `file://` URL, because browsers do not allow Service Worker registration on that scheme.
+</Note>

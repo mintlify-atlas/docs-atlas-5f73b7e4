@@ -1,81 +1,82 @@
 ---
-title: "Quickstart"
-description: "Start building awesome documentation in minutes"
-icon: 'rocket'
+title: "Get started with Zeno"
+description: "Learn how to deploy Zeno and launch your first game in four steps — from static server setup to playing a game in your browser without any backend."
 ---
 
-## Get started in three steps
+Zeno runs entirely in your browser, but it requires a real HTTP or HTTPS origin to register its Service Worker. This guide walks you through serving Zeno's files, opening the dashboard, adding your first game, and playing it — no account, no backend, and no build step required.
 
-Get your documentation site running locally and make your first customization.
+## Requirements
 
-### Step 1: Set up your local environment
+- A modern browser with Service Worker support: Chrome, Edge, Firefox, or Safari 16.4+
+- Any HTTP or HTTPS server — `file://` URLs are not supported
 
-<AccordionGroup>
-  <Accordion icon="copy" title="Clone your docs locally">
-    During the onboarding process, you created a GitHub repository with your docs content if you didn't already have one. You can find a link to this repository in your [dashboard](https://dashboard.mintlify.com).
-    
-    To clone the repository locally so that you can make and preview changes to your docs, follow the [Cloning a repository](https://docs.github.com/en/repositories/creating-and-managing-repositories/cloning-a-repository) guide in the GitHub docs.
-  </Accordion>
-  <Accordion icon="rectangle-terminal" title="Start the preview server">
-    1. Install the Mintlify CLI: `npm i -g mint`
-    2. Navigate to your docs directory and run: `mint dev`
-    3. Open `http://localhost:3000` to see your docs live!
-    
-    <Tip>Your preview updates automatically as you edit files.</Tip>
-  </Accordion>
-</AccordionGroup>
+<Steps>
+  <Step title="Serve Zeno's files over HTTP">
+    Clone or download the Zeno repository, then start any static file server from the project root. Two zero-install options:
 
-### Step 2: Deploy your changes
+    ```bash
+    npx serve .
+    ```
 
-<AccordionGroup>
-  <Accordion icon="github" title="Install our GitHub app">
-    Install the Mintlify GitHub app from your [dashboard](https://dashboard.mintlify.com/settings/organization/github-app).
-    
-    Our GitHub app automatically deploys your changes to your docs site, so you don't need to manage deployments yourself.
-</Accordion>
-<Accordion icon="palette" title="Update your site name and colors">
-    For a first change, let's update the name and colors of your docs site.
+    ```bash
+    python3 -m http.server 8080
+    ```
 
-    1. Open `docs.json` in your editor.
-    2. Change the `"name"` field to your project name.
-    3. Update the `"colors"` to match your brand.
-    4. Save and see your changes instantly at `http://localhost:3000`.
+    Once the server is running, open `http://localhost:8080` (or the port your server reports) in your browser.
 
-    <Tip>Try changing the primary color to see an immediate difference!</Tip>
-  </Accordion>
-</AccordionGroup>
+    <Tip>
+      If you want a permanent public URL, Firebase Hosting is a free option that works with Zeno's existing `firebase.json`. Install the Firebase CLI and run:
 
-### Step 3: Go live
+      ```bash
+      npm install -g firebase-tools
+      firebase login
+      firebase deploy --only hosting
+      ```
 
-<Accordion icon="rocket" title="Publish your docs">
-  1. Commit and push your changes.
-  2. Your docs will update and be live in moments!
-</Accordion>
+      The `firebase.json` in the repository already sets `public` to `.`, so no extra configuration is needed.
+    </Tip>
+  </Step>
 
-## Next steps
+  <Step title="Open the dashboard and enter your name">
+    The dashboard (`index.html`) loads automatically when you open the root URL. On first visit, Zeno prompts you for your name — this is stored in `localStorage` and used for the personalized greeting on the home screen. The cloak system, wallpaper preferences, and R2 base URL are also stored here.
 
-Now that you have your docs running, explore these key features:
+    The app grid on the dashboard links to the Game Library, Browser, Terminal, GBA, and Settings.
+  </Step>
 
-<CardGroup cols={2}>
+  <Step title="Add your first game">
+    Navigate to **Games** from the app grid. Zeno supports three ways to add games:
 
-<Card title="Write Content" icon="pen-to-square" href="/essentials/markdown">
-  Learn MDX syntax and start writing your documentation.
-</Card>
+    **Upload from your computer** — drag a game folder into one of the five slots, or click **ADD GAMES** to open the slot modal. Each slot checks that an `index.html` exists at the top level before accepting the folder. You can drop up to five folders at once and the bulk drop zone fills the slots automatically.
 
-<Card title="Customize style" icon="palette" href="/essentials/settings">
-  Make your docs match your brand perfectly.
-</Card>
+    Your game folder must follow this structure:
 
-<Card title="Add code examples" icon="square-code" href="/essentials/code">
-  Include syntax-highlighted code blocks.
-</Card>
+    ```
+    my-game/
+    ├── index.html      ← required
+    ├── game.js
+    ├── style.css
+    ├── assets/
+    │   ├── sprite.png
+    │   └── sound.ogg
+    └── ...
+    ```
 
-<Card title="API documentation" icon="code" href="/api-reference/introduction">
-  Auto-generate API docs from OpenAPI specs.
-</Card>
+    All assets — JS, CSS, images, audio, fonts, and WASM — are served by the Service Worker with correct MIME types. Relative paths in `index.html` work as normal.
 
-</CardGroup>
+    **Git import** — paste a repository URL from GitHub, GitLab, Forgejo, Gitea, or any compatible forge. You can also use `owner/repo` shorthand, which defaults to `git.gay`. Zeno scans the repo tree for top-level folders containing `index.html`, shows you a checklist of found games, and downloads only the ones you select.
 
-<Note>
-  **Need help?** See our [full documentation](https://mintlify.com/docs) or join our [community](https://mintlify.com/community).
-</Note>
+    **R2 import** — paste a full Cloudflare R2 link (`https://pub-xxx.r2.dev/game-name/index.html`) or just a folder name if you have already saved a base URL. R2 games are iframed directly — no files are downloaded or registered with the Service Worker.
+
+    <Warning>
+      Git import on GitHub is limited to 60 unauthenticated API requests per hour. If you are on a network that blocks `raw.githubusercontent.com`, use a Forgejo instance such as `git.gay` or `codeberg.org` instead.
+    </Warning>
+  </Step>
+
+  <Step title="Click a game card to play">
+    Each loaded game appears as a card in the library. Click any card to launch the game in a fullscreen modal iframe. A fullscreen toggle is available in the modal header.
+
+    Before the iframe opens, Zeno pings the Service Worker to confirm the game's files are still registered. If the SW was restarted by the browser (a normal browser memory-saving measure), Zeno automatically re-registers the files from the stored copies in IndexedDB — so you never see a blank screen or a 404.
+
+    Games saved via upload or Git import are persisted to IndexedDB and restored automatically the next time you open the page. R2 games persist as a URL reference only.
+  </Step>
+</Steps>

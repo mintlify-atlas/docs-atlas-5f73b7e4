@@ -1,0 +1,63 @@
+---
+title: "Browser support and serving requirements"
+description: "Zeno requires Chrome, Edge, Firefox, or Safari 16.4+ with Service Worker support, served over HTTP or HTTPS. The file:// protocol is not supported."
+---
+
+Zeno runs entirely client-side, but it depends on the Service Worker API to intercept fetches and serve game files. Service Workers are only available in secure contexts — meaning pages served over `https://` or `http://localhost`. If you open `index.html` directly from the filesystem (`file://`), the SW will not register and games will not load.
+
+## Supported browsers
+
+| Browser | Minimum version | Notes |
+|---------|----------------|-------|
+| Chrome | Current | Full support |
+| Edge | Current | Full support (Chromium-based) |
+| Firefox | Current | Full support |
+| Safari | 16.4+ | Service Worker support added in 16.4 |
+
+Any browser that supports the Service Worker API will work. The critical dependency is `navigator.serviceWorker` — Zeno displays a SW status badge (PENDING / SW LIVE / SW ERR) on the game library page to confirm registration status.
+
+<Note>
+  Safari added full Service Worker support in version 16.4 (released March 2023).
+  Earlier Safari versions are not supported.
+</Note>
+
+## Serving requirements
+
+Zeno must be served over HTTP or HTTPS. The `file://` protocol does not support Service Workers in any browser.
+
+```bash
+# Any static file server works. Examples:
+npx serve .
+python3 -m http.server 8080
+```
+
+Then open `http://localhost:8080` (or whatever port your server uses) in your browser.
+
+### Firebase Hosting
+
+A `firebase.json` configuration file is included in the repository. If you want a publicly accessible deployment, you can deploy directly to Firebase Hosting:
+
+```bash
+firebase deploy
+```
+
+This sets up Zeno on a Firebase-managed HTTPS URL with no additional configuration required.
+
+<Tip>
+  Any static hosting service works — Netlify, Vercel, Cloudflare Pages, GitHub
+  Pages, or a self-hosted nginx/Apache server. The only requirement is that files
+  are served over HTTP or HTTPS.
+</Tip>
+
+## Network-restricted environments
+
+Zeno's Git import feature downloads files from remote forges. In network-restricted environments such as school or corporate networks, some endpoints may be blocked.
+
+<Warning>
+  School or corporate networks may block `raw.githubusercontent.com`, which is
+  used to download game files from GitHub repositories. If Git imports from
+  GitHub fail, try using `git.gay` or another accessible Forgejo instance as
+  your source instead.
+</Warning>
+
+Manual upload and R2 import do not require access to any external file hosting, so they work in restricted environments as long as the Zeno page itself is reachable.
